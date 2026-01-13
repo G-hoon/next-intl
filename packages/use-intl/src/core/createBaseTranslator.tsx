@@ -195,25 +195,16 @@ function createBaseTranslatorImpl<
       }
     }
 
-    if (typeof message === 'object') {
-      let code, errorMessage;
-      if (Array.isArray(message)) {
-        code = IntlErrorCode.INVALID_MESSAGE;
-        if (process.env.NODE_ENV !== 'production') {
-          errorMessage = `Message at \`${joinPath(
-            namespace,
-            key
-          )}\` resolved to an array, but only strings are supported. See https://next-intl.dev/docs/usage/translations#arrays-of-messages`;
-        }
-      } else {
-        code = IntlErrorCode.INSUFFICIENT_PATH;
-        if (process.env.NODE_ENV !== 'production') {
-          errorMessage = `Message at \`${joinPath(
-            namespace,
-            key
-          )}\` resolved to an object, but only strings are supported. Use a \`.\` to retrieve nested messages. See https://next-intl.dev/docs/usage/translations#structuring-messages`;
-        }
-      }
+    // Reject plain objects (not arrays) - arrays are allowed for precompiled messages
+    if (typeof message === 'object' && !Array.isArray(message)) {
+      const code = IntlErrorCode.INSUFFICIENT_PATH;
+      const errorMessage =
+        process.env.NODE_ENV !== 'production'
+          ? `Message at \`${joinPath(
+              namespace,
+              key
+            )}\` resolved to an object, but only strings are supported. Use a \`.\` to retrieve nested messages. See https://next-intl.dev/docs/usage/translations#structuring-messages`
+          : undefined;
 
       return getFallbackFromErrorAndNotify(key, code, errorMessage);
     }

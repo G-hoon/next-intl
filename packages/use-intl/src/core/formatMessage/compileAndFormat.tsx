@@ -70,13 +70,22 @@ export type FormatMessageOptions = {
  * This is the default implementation used when messages are not precompiled.
  */
 export function formatMessage(
-  /** The raw ICU message string (or precompiled message, though this implementation ignores precompilation) */
-  message: string,
+  /** The raw ICU message string (arrays are only supported with format-only implementation) */
+  message: string | unknown,
   /** Key-value pairs for values to interpolate into the message */
   values: RichTranslationValues | undefined,
   /** Options including formatters, cache, formats, locale, and timeZone */
   options: FormatMessageOptions
 ): ReactNode {
+  // Validate that message is a string (arrays are only supported with format-only implementation)
+  if (typeof message !== 'string') {
+    throw new Error(
+      process.env.NODE_ENV !== 'production'
+        ? `formatMessage expected a string, but received ${typeof message}. Arrays are only supported when using precompiled messages with the format-only implementation.`
+        : 'Invalid message type'
+    );
+  }
+
   const {cache, formatters, globalFormats, formats, locale, timeZone} = options;
 
   // Lazy init the message formatter for better tree
